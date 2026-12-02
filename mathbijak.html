@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathBijak | Edukids Anak Bijak</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #202b40;
+}
+
+header {
+  background: #50b889;
+  color: white;
+  padding: 20px 15px;
+  text-align: center;
+  border-radius: 0 0 25px 25px;
+}
+
+header h1 { margin: 5px; font-size: 28px; }
+header p { margin: 5px; }
+
+.container {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: white;
+  padding: 17px 12px;
+  border-radius: 18px;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.question {
+  background: #fffbed;
+  border: 5px solid #f9e58e;
+  border-radius: 30px;
+  padding: 30px 15px;
+  text-align: center;
+  min-height: 310px;
+}
+
+.question h2 {
+  color: #50ae85;
+  margin-top: 0;
+}
+
+.sum {
+  display: inline-block;
+  text-align: right;
+  font-size: 55px;
+  font-weight: bold;
+  line-height: 1.35;
+  margin: 15px auto;
+  min-width: 145px;
+}
+
+.sum .line {
+  border-bottom: 6px solid #202b40;
+}
+
+.answer {
+  font-size: 35px;
+  font-weight: bold;
+  letter-spacing: 8px;
+  min-height: 65px;
+  margin: 15px auto;
+  color: #278c65;
+}
+
+.feedback {
+  font-weight: bold;
+  min-height: 25px;
+  margin: 10px;
+}
+
+.keypad {
+  background: #e4e9f1;
+  padding: 18px;
+  border-radius: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: -5px;
+}
+
+.key {
+  border: none;
+  background: white;
+  color: #202b40;
+  border-radius: 20px;
+  min-height: 76px;
+  font-size: 30px;
+  font-weight: bold;
+  box-shadow: 0 5px #cbd3df;
+  cursor: pointer;
+}
+
+.key:active { transform: translateY(3px); }
+
+.clear { background: #e6534d; color: white; }
+.back { background: #e8b83b; color: white; }
+
+.action {
+  width: 100%;
+  border: none;
+  background: #50b889;
+  color: white;
+  padding: 16px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 18px;
+  cursor: pointer;
+}
+
+.secondary { background: #40516b; }
+
+.result {
+  display: none;
+  background: white;
+  padding: 25px;
+  border-radius: 25px;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.result h2 { color: #50ae85; }
+.result strong { font-size: 42px; }
+
+footer {
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>✏️ MathPintar</h1>
+  <p>Belajar Matematik Dengan Seronok!</p>
+  <p>Edu Kids Anak Bijak</p>
+</header>
+
+<div class="container">
+
+  <div class="info">
+    <span id="progress">Soalan: 1 / 10</span>
+    <span>⏱ <span id="timer">00:00</span></span>
+    <span>Skor: <span id="score">0</span></span>
+  </div>
+
+  <div class="question" id="quiz">
+    <h2>Jawab Soalan Ini</h2>
+
+    <div class="sum">
+      <div id="first">24</div>
+      <div><span id="operator">+</span> <span id="second">15</span></div>
+      <div class="line"></div>
+    </div>
+
+    <div class="answer" id="answer">___</div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="keypad" id="keypad">
+    <button class="key" onclick="press(1)">1</button>
+    <button class="key" onclick="press(2)">2</button>
+    <button class="key" onclick="press(3)">3</button>
+    <button class="key" onclick="press(4)">4</button>
+    <button class="key" onclick="press(5)">5</button>
+    <button class="key" onclick="press(6)">6</button>
+    <button class="key" onclick="press(7)">7</button>
+    <button class="key" onclick="press(8)">8</button>
+    <button class="key" onclick="press(9)">9</button>
+    <button class="key clear" onclick="clearAnswer()">C</button>
+    <button class="key" onclick="press(0)">0</button>
+    <button class="key back" onclick="backspace()">←</button>
+  </div>
+
+  <button class="action" id="check" onclick="checkAnswer()">
+    SEMAK JAWAPAN
+  </button>
+
+  <button class="action secondary" id="next"
+    onclick="nextQuestion()" style="display:none">
+    SOALAN SETERUSNYA →
+  </button>
+
+  <div class="result" id="result">
+    <h2>🎉 Tahniah!</h2>
+    <p>Anda telah menamatkan latihan.</p>
+    <strong id="finalScore">0 / 10</strong>
+    <p id="percentage"></p>
+    <p id="finalTime"></p>
+    <button class="action" onclick="restart()">
+      CUBA LAGI
+    </button>
+    <button class="action secondary"
+      onclick="location.href='index.html'">
+      KEMBALI KE LAMAN UTAMA
+    </button>
+  </div>
+
+</div>
+
+<footer>
+  © Edu Kids Anak Bijak | MathPintar
+</footer>
+
+<script>
+let questions = [];
+let current = 0;
+let score = 0;
+let answer = "";
+let started = false;
+let startTime = 0;
+let timerInterval;
+let answered = false;
+
+function makeQuestions() {
+  questions = [];
+
+  for (let i = 0; i < 10; i++) {
+    let a = Math.floor(Math.random() * 50) + 1;
+    let b = Math.floor(Math.random() * 50) + 1;
+    let op = Math.random() < 0.5 ? "+" : "-";
+
+    if (op === "-" && b > a) {
+      [a, b] = [b, a];
+    }
+
+    questions.push({
+      a, b, op,
+      answer: op === "+" ? a + b : a - b
+    });
+  }
+}
+
+function startTimer() {
+  if (started) return;
+  started = true;
+  startTime = Date.now();
+
+  timerInterval = setInterval(() => {
+    let seconds = Math.floor((Date.now() - startTime) / 1000);
+    let min = String(Math.floor(seconds / 60)).padStart(2, "0");
+    let sec = String(seconds % 60).padStart(2, "0");
+    document.getElementById("timer").textContent =
+      min + ":" + sec;
+  }, 1000);
+}
+
+function showQuestion() {
+  let q = questions[current];
+
+  document.getElementById("progress").textContent =
+    "Soalan: " + (current + 1) + " / 10";
+
+  document.getElementById("first").textContent = q.a;
+  document.getElementById("second").textContent = q.b;
+  document.getElementById("operator").textContent = q.op;
+
+  answer = "";
+  answered = false;
+
+  document.getElementById("answer").textContent = "___";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("check").style.display = "block";
+  document.getElementById("next").style.display = "none";
+}
+
+function press(num) {
+  if (answered || answer.length >= 3) return;
+  startTimer();
+  answer += num;
+  document.getElementById("answer").textContent = answer;
+}
+
+function clearAnswer() {
+  if (answered) return;
+  answer = "";
+  document.getElementById("answer").textContent = "___";
+}
+
+function backspace() {
+  if (answered) return;
+  answer = answer.slice(0, -1);
+  document.getElementById("answer").textContent =
+    answer || "___";
+}
+
+function checkAnswer() {
+  if (answered) return;
+
+  if (answer === "") {
+    document.getElementById("feedback").textContent =
+      "Sila masukkan jawapan dahulu!";
+    return;
+  }
+
+  startTimer();
+  answered = true;
+
+  let correct = questions[current].answer;
+  let feedback = document.getElementById("feedback");
+
+  if (Number(answer) === correct) {
+    score++;
+    feedback.textContent = "Betul! Tahniah! 🎉";
+    feedback.style.color = "#168b59";
+  } else {
+    feedback.textContent = "Belum tepat. Jawapan: " + correct;
+    feedback.style.color = "#df5149";
+  }
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("check").style.display = "none";
+  document.getElementById("next").style.display = "block";
+
+  if (current === 9) {
+    document.getElementById("next").textContent =
+      "LIHAT KEPUTUSAN";
+  }
+}
+
+function nextQuestion() {
+  if (!answered) return;
+
+  current++;
+
+  if (current >= 10) {
+    finishQuiz();
+  } else {
+    showQuestion();
+  }
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+
+  let seconds = started ?
+    Math.floor((Date.now() - startTime) / 1000) : 0;
+
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("keypad").style.display = "none";
+  document.getElementById("check").style.display = "none";
+  document.getElementById("next").style.display = "none";
+
+  document.getElementById("finalScore").textContent =
+    score + " / 10";
+
+  document.getElementById("percentage").textContent =
+    "Markah: " + (score * 10) + "%";
+
+  document.getElementById("finalTime").textContent =
+    "Masa diambil: " +
+    Math.floor(seconds / 60) + " minit " +
+    (seconds % 60) + " saat";
+
+  document.getElementById("result").style.display = "block";
+}
+
+function restart() {
+  clearInterval(timerInterval);
+  current = 0;
+  score = 0;
+  answer = "";
+  started = false;
+  answered = false;
+
+  document.getElementById("score").textContent = "0";
+  document.getElementById("timer").textContent = "00:00";
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("keypad").style.display = "grid";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("check").style.display = "block";
+
+  document.getElementById("next").textContent =
+    "SOALAN SETERUSNYA →";
+
+  makeQuestions();
+  showQuestion();
+}
+
+makeQuestions();
+showQuestion();
+</script>
+
+</body>
+</html>
